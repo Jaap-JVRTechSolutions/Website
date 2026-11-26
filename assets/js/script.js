@@ -69,19 +69,23 @@ function loadSkills(translations) {
     fetch(`${getDataPath()}skills-structure.json`)
         .then(r => r.json())
         .then(structure => {
-            container.innerHTML = '';
+            container.replaceChildren();
             structure.skills.forEach(skillGroup => {
                 const group = document.createElement('div');
                 group.className = 'skill-group reveal';
-                const categoryLabel = translations[skillGroup.categoryKey] || skillGroup.categoryKey;
-                const items = skillGroup.items.map(itemKey => {
-                    const label = translations[itemKey] || itemKey;
-                    return `<li>${label}</li>`;
-                }).join('');
-                group.innerHTML = `
-                    <h3>${categoryLabel}</h3>
-                    <ul class="skill-list">${items}</ul>
-                `;
+
+                const heading = document.createElement('h3');
+                heading.textContent = translations[skillGroup.categoryKey] || skillGroup.categoryKey;
+
+                const list = document.createElement('ul');
+                list.className = 'skill-list';
+                skillGroup.items.forEach(itemKey => {
+                    const li = document.createElement('li');
+                    li.textContent = translations[itemKey] || itemKey;
+                    list.appendChild(li);
+                });
+
+                group.append(heading, list);
                 container.appendChild(group);
             });
             container.querySelectorAll('.reveal').forEach(el => el.classList.add('visible'));
@@ -218,6 +222,12 @@ async function loadFooter() {
         }
     }
 }
+
+// Language switch buttons (no inline onclick, so a strict CSP can block inline scripts)
+document.addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-lang]');
+    if (btn) setLanguage(btn.dataset.lang);
+});
 
 document.addEventListener('DOMContentLoaded', async () => {
     const dataPath = getDataPath();
